@@ -1,0 +1,176 @@
+﻿<Window x:Class="WeatherClient.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:oxy="http://oxyplot.org/wpf"
+        mc:Ignorable="d"
+        Title="🌤️ Weather in Belarus (SSL Pinning)" 
+        Height="700" Width="1200"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="#F5F5F5"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="15"/>
+            <Setter Property="Margin" Value="5"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="#2196F3" Padding="20">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="🌤️ Weather in Belarus" 
+                               FontSize="24" FontWeight="Bold" Foreground="White"/>
+                    <TextBlock Text="{Binding ConnectionStatus}" 
+                               FontSize="14" Foreground="#E3F2FD" Margin="0,5,0,0"/>
+                </StackPanel>
+
+                <Button Grid.Column="1" 
+                        Content="🔄 Refresh" 
+                        Command="{Binding LoadWeatherCommand}"
+                        Padding="20,10"
+                        FontSize="14"
+                        Background="#4CAF50"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Cursor="Hand"/>
+            </Grid>
+        </Border>
+
+        <!-- Main Content -->
+        <Grid Grid.Row="1" Margin="20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="400"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Cities List -->
+            <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="📍 Cities" 
+                               FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
+
+                    <ListBox Grid.Row="1" 
+                             ItemsSource="{Binding Cities}"
+                             SelectedItem="{Binding SelectedCity, Mode=TwoWay}"
+                             BorderThickness="0">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource CardStyle}" Margin="0,2">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock Grid.Column="0" 
+                                                   Text="{Binding TemperatureIcon}" 
+                                                   FontSize="24"/>
+                                        <StackPanel Grid.Column="1" Margin="10,0">
+                                            <TextBlock Text="{Binding CityName}" 
+                                                       FontWeight="Bold" FontSize="16"/>
+                                            <TextBlock Text="{Binding WeatherDescription}" 
+                                                       FontSize="12" Foreground="#666"/>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" 
+                                                   Text="{Binding Temperature, StringFormat={}{0:F1}°C}" 
+                                                   FontSize="20" FontWeight="Bold"
+                                                   Foreground="#2196F3"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+
+            <!-- Weather Details & Chart -->
+            <Border Grid.Column="1" Style="{StaticResource CardStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="250"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- ✅ Details - напрямую к DetailsVisibility -->
+                    <StackPanel Grid.Row="0" 
+                                Visibility="{Binding DetailsVisibility}">
+                        <TextBlock Text="📊 Detailed Information" 
+                                   FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Temperature" Foreground="#666"/>
+                                <TextBlock Text="{Binding SelectedCity.Temperature, StringFormat={}{0:F1}°C}" 
+                                           FontSize="24" FontWeight="Bold"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="Humidity" Foreground="#666"/>
+                                <TextBlock Text="{Binding SelectedCity.Humidity, StringFormat={}{0}%}" 
+                                           FontSize="24" FontWeight="Bold"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Wind" Foreground="#666"/>
+                                <TextBlock Text="{Binding SelectedCity.WindSpeed, StringFormat={}{0:F1} m/s}" 
+                                           FontSize="24" FontWeight="Bold"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- ✅ Chart - напрямую к DetailsVisibility -->
+                    <Border Grid.Row="1" Margin="0,15,0,0" 
+                            Visibility="{Binding DetailsVisibility}">
+                        <oxy:PlotView Model="{Binding TemperaturePlotModel}" 
+                                      Background="White"
+                                      BorderBrush="#DDD"
+                                      BorderThickness="1"/>
+                    </Border>
+
+                    <!-- Status -->
+                    <TextBlock Grid.Row="2" 
+                               Text="{Binding StatusMessage}" 
+                               FontSize="14" 
+                               Foreground="#666"
+                               TextWrapping="Wrap"
+                               Margin="0,15,0,0"/>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Footer -->
+        <Border Grid.Row="2" Background="#ECEFF1" Padding="15">
+            <TextBlock Text="🔒 SSL Pinning Active | Data: Open-Meteo API | Lab Work #1" 
+                       Foreground="#666" HorizontalAlignment="Center"/>
+        </Border>
+    </Grid>
+</Window>
